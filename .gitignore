@@ -1,0 +1,41 @@
+# ===== 体积与隐私：不进仓库 =====
+# 语音包（约 225 MB / 19491 个 mp3，可用 gen/gen_voice.py 重新合成）
+v/
+
+# 打包产物（超过 GitHub 单文件 100 MB 限制，走 Releases 发布）
+*.apk
+*.aab
+*.idsig
+*.zip
+
+# 签名材料：私钥与密码绝不入库
+*.jks
+*.keystore
+keystore.txt
+
+# 用户学习数据（一人一个 json，含学习记录）
+users/
+*.user.json
+
+# ===== 可再生成的中间物 =====
+audit/
+backup/
+build/classes/
+build/dex/
+build/gen/
+build/res.zip
+build/base.apk
+build/unsigned.apk
+build/aligned.apk
+gen/miss_sents.json
+gen/ex_texts_all.json
+gen/voice_fail.txt
+__pycache__/
+*.pyc
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
