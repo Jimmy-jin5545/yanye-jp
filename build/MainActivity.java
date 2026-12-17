@@ -38,6 +38,9 @@ public class MainActivity extends Activity {
         /* 方向锁定：背单词只做竖屏，转横屏会把卡片与底部按钮挤乱 */
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
+        /* 允许 adb 通过 CDP 调试 WebView，仅本机 USB 可达（发版前可关） */
+        WebView.setWebContentsDebuggingEnabled(true);
+
         userDir = new File(getExternalFilesDir(null), "users");
         if (!userDir.exists()) userDir.mkdirs();
 

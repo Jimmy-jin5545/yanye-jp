@@ -300,6 +300,13 @@
   }
   .icon-btn:active{background:var(--surface2);}
 
+  /* 小图标按钮：保持视觉尺寸，触摸热区补到 44×44（拇指友好） */
+  .icon-btn, .spk-mini, .ex-speak, .gp-spk{position:relative;}
+  .icon-btn::after, .spk-mini::after, .ex-speak::after, .gp-spk::after{
+    content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;
+    transform:translate(-50%,-50%);border-radius:50%;
+  }
+
   /* ---------- 今日 ---------- */
   .today{border:1px solid var(--line);border-radius:26px;padding:22px 22px 20px;background:var(--today-grad);box-shadow:var(--card-shadow);transition:background-color .35s ease;}
   .today-top{display:flex;align-items:flex-start;justify-content:space-between;}
@@ -740,7 +747,8 @@
   .dist .lv{font-family:var(--num);font-size:12.5px;width:26px;flex:none;color:var(--ink2);}
   .dist .bar{flex:1;height:6px;background:var(--surface3);}
   .dist .bar i{background:var(--ai);}
-  .dist .pc{font-family:var(--num);font-size:11px;color:var(--soft);width:34px;text-align:right;flex:none;}
+  .dist .pc{font-family:var(--num);font-size:11px;color:var(--soft);width:72px;text-align:right;flex:none;}
+  .dist .pc em{font-style:normal;font-size:9.5px;color:var(--soft2);margin-left:6px;letter-spacing:.02em;}
 
   .hard{display:flex;flex-direction:column;}
   .hard .item{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line2);}
@@ -2177,6 +2185,7 @@ const PROG = loadProgress();
 /* 新词来源：可以只从某几个等级里抽新词，多选 */
 const LS_SRC = 'jpword-src';
 const SRC_ALL = ['N5', 'N4', 'N3'];
+const APP_VERSION = '2.1';          /* 发版只改这一处：设置列表与「关于」都读它 */
 function loadSrc(){
   try{
     const raw = localStorage.getItem(LS_SRC);
@@ -2400,6 +2409,25 @@ function masteredCount(){
     if(r && r.reps > 0) n++;
   }
   return n;
+}
+/* 按词库分行统计：总数 / 已掌握 / 百分比（统计页与词书页共用） */
+function lvProgress(){
+  return SRC_ALL.map(function(lv){
+    const list = WORDS.filter(function(w){ return w.lv === lv; });
+    let m = 0;
+    for(let i = 0; i < list.length; i++){
+      const r = SCHED[list[i].k];
+      if(r && r.reps > 0) m++;
+    }
+    return { lv: lv, n: list.length, m: m, p: list.length ? Math.round(m / list.length * 100) : 0 };
+  }).filter(function(x){ return x.n > 0; });
+}
+function lvProgressHtml(){
+  return '<div class="dist">' + lvProgress().map(function(x){
+    return '<div class="row"><span class="lv">' + x.lv + '</span>' +
+      '<div class="bar"><i style="width:' + x.p + '%"></i></div>' +
+      '<span class="pc">' + x.p + '%<em>' + x.m + '/' + x.n + '</em></span></div>';
+  }).join('') + '</div>';
 }
 function daysTo(k){
   const r = SCHED[k];
@@ -2676,9 +2704,7 @@ function viewBooks(){
   </div>
 
   <div class="sec-title"><span class="t">词书进度</span><span class="m">${WORDS.length} 词</span></div>
-  <div class="dist">
-    <div class="row"><span class="lv">N5</span><div class="bar"><i style="width:${pct}%"></i></div><span class="pc">${pct}%</span></div>
-  </div>`;
+  ${lvProgressHtml()}`;
 }
 
 /* =========================================================
@@ -6052,9 +6078,7 @@ function viewStats(){
   ${calHtml()}
 
   <div class="sec-title"><span class="t">词库进度</span><span class="m">${mas} / ${total}</span></div>
-  <div class="dist">
-    <div class="row"><span class="lv">N5</span><div class="bar"><i style="width:${pct}%"></i></div><span class="pc">${pct}%</span></div>
-  </div>
+  ${lvProgressHtml()}
 
   <div class="sec-title"><span class="t">易错词</span><span class="m">累计</span></div>
   <div class="book-card" style="padding:14px 18px;">
@@ -6114,7 +6138,7 @@ function viewSettings(){
     ${setRow('翻页效果', flipVal, 'flip', '')}
     ${setRow('朗读', '内置语音包', 'voice', '')}
     ${setRow('账号', (window.UserStore ? window.UserStore.current() : '默认'), 'account', '')}
-    ${setRow('关于', 'v1.6', 'about', '')}
+    ${setRow('关于', 'v' + APP_VERSION, 'about', '')}
   </div>`;
 }
 
@@ -6354,7 +6378,7 @@ function viewSetPage(p){
     <div class="row"><span class="k">数字</span><span class="v">衬线数字 · Baskerville</span></div>
     <div class="row"><span class="k">朗读</span><span class="v">内置语音包（离线）</span></div>
     <div class="row"><span class="k">例句</span><span class="v">动漫 / 日剧语气风格的原创台词</span></div>
-    <div class="row"><span class="k">版本</span><span class="v">1.7 · 701 词 · 全语音</span></div>
+    <div class="row"><span class="k">版本</span><span class="v">${APP_VERSION} · ${WORDS.length} 词 · 全语音</span></div>
   </div>`;
 }
 function onFlipSpeed(v){
