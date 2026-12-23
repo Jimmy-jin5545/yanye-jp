@@ -10,9 +10,12 @@ BITRATE = 24000
 
 
 def h36(s):
+    # 与 app 的 h36 一致：按 UTF-16 码元遍历（生僻字是非 BMP，不能按码点算）
+    b = s.encode('utf-16-le')
+    units = [b[i] | (b[i + 1] << 8) for i in range(0, len(b), 2)]
     h = 2166136261
-    for ch in s:
-        h = (h ^ ord(ch)) & 0xFFFFFFFF
+    for u in units:
+        h = (h ^ u) & 0xFFFFFFFF
         h = (h * 16777619) & 0xFFFFFFFF
     x = h
     d = '0123456789abcdefghijklmnopqrstuvwxyz'
